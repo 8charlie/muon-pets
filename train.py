@@ -61,7 +61,7 @@ class IndexedDataset(Dataset):
 
 def orthogonalise(matrix, steps=5):
     """Quintic Newton-Schulz iteration approximating the polar factor U V^T of a
-    matrix, with the coefficients from Jordan et al. 2024 (see Muon)."""
+    matrix. Coefficients from Jordan (see Muon)."""
     a, b, c = 3.4445, -4.7750, 2.0315
     x = matrix.float()
     tall = x.size(0) > x.size(1)
@@ -75,12 +75,12 @@ def orthogonalise(matrix, steps=5):
 
 
 class Muon(torch.optim.Optimizer):
-    """Muon (https://kellerjordan.github.io/posts/muon/), written
-    from the published equations: Nesterov momentum, then each update is
+    """Muon optimizer, following https://kellerjordan.github.io/posts/muon/.
+    Nesterov momentum, then each update is
     orthogonalised so every direction gets a comparable step. Convolution filters are
-    flattened to (out, in * kh * kw) matrices; torch.optim.Muon only accepts 2D weights.
+    flattened to (out, in * kh * kw) matrices because torch.optim.Muon only accepts 2D weights.
     Updates are scaled by 0.2 * sqrt(max(rows, cols)) to match AdamW's update size
-    (Liu et al. 2025, https://arxiv.org/abs/2502.16982), so both optimisers can share
+    (https://arxiv.org/abs/2502.16982), so both optimisers can share
     one learning rate and weight decay."""
 
     def __init__(self, params, lr, weight_decay, momentum=0.9):
@@ -189,8 +189,7 @@ if __name__ == "__main__":
 
     model = PetClassifier().to(device)
     optimizers = build_optimizers(model)
-    # One identical schedule per optimiser. OneCycleLR also cycles the momentum:
-    # Muon's `momentum` and AdamW's first beta.
+    # Same schedule per optimiser. OneCycleLR also cycles momentum (beta1 for AdamW)
     schedulers = [
         OneCycleLR(
             optimizer,
